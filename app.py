@@ -74,10 +74,10 @@ def seed():
     """Add demo courses only. Students and lecturers start empty."""
     with redirect_stdout(io.StringIO()):
         for name, code, cap, cr in [
-            ("Intro to Programming", "CS101", 40, 3),
-            ("Data Structures", "CS201", 35, 3),
-            ("Software Engineering", "SE301", 30, 4),
-            ("Databases", "DS210", 30, 3)
+            ("BSc. in Statistics", "S101", 40, 3),
+            ("BSc. in Actuarial Science", "AS201", 35, 3),
+            ("BSc. in Mathematics", "MH301", 30, 4),
+            ("BSc. in Chemistry", "CH210", 30, 3)
         ]:
             system.add_course(name, code, cap)
             db.save_course(code, name, cr, cap)

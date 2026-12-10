@@ -1,9 +1,5 @@
 import sqlite3
 
-
-# =====================================================================
-#  DatabaseManager  (unchanged from before)
-# =====================================================================
 class DatabaseManager:
     """Handles every read/write to the CRSS database (SQLite file)."""
 
@@ -70,6 +66,12 @@ class DatabaseManager:
                              WHERE course_code = ?""", (day, start_hour, end_hour, course_code))
         self.conn.commit()
 
+    # NEW: used when the CoD removes a course from the timetable
+    def clear_schedule(self, course_code):
+        self.conn.execute("""UPDATE courses SET day = NULL, start_hour = NULL, end_hour = NULL
+                             WHERE course_code = ?""", (course_code,))
+        self.conn.commit()
+
     def register(self, student_id, course_code):
         """Returns (True, message) or (False, reason)."""
         course = self.conn.execute("SELECT * FROM courses WHERE course_code = ?",
@@ -131,9 +133,6 @@ class DatabaseManager:
         self.conn.close()
 
 
-# =====================================================================
-#  Core classes
-# =====================================================================
 class Person:                                      # shared parent for students and lecturers
     def __init__(self, name, person_id):
         self.name = name
@@ -141,10 +140,11 @@ class Person:                                      # shared parent for students 
 
 
 class Course:
-    def __init__(self, course_name, course_code, capacity=30):
+    def __init__(self, course_name, course_code, capacity=30, credits=3):   # credits added
         self.course_name = course_name
         self.course_code = course_code
         self.capacity = capacity
+        self.credits = credits
         self.lecturer = None
         self.students = []
         self.day = None            # set by Schedule
@@ -270,17 +270,67 @@ class Schedule:
         print(f"{course.course_code} scheduled for {day} {time}:00-{end}:00")
         return True
 
+    # --- NEW: manual changes by the CoD ---
+    def _free_slot(self, course):
+        slots = self.timetable.get(course.day, {})
+        if slots.get(course.start) is course:
+            del slots[course.start]
+
+    def reschedule_course(self, course, new_day, new_time):
+        """Moves an already-scheduled course to a new day/time, freeing its old slot."""
+        if course.day is None:
+            print(f"{course.course_code} is not scheduled yet; use schedule_course first")
+            return False
+        end = new_time + self.CLASS_LENGTH
+        slots = self.timetable.setdefault(new_day, {})
+
+        taken = slots.get(new_time)
+        if taken is not None and taken is not course:
+            print(f"{new_day} {new_time}:00 is already taken by {taken.course_code}")
+            return False
+        for t, other in slots.items():                       # lecturer still cannot be in two places
+            if other is not course and other.lecturer is not None \
+                    and other.lecturer is course.lecturer \
+                    and t < end and new_time < t + self.CLASS_LENGTH:
+                print(f"{course.lecturer.name} already teaches {other.course_code} at that time")
+                return False
+        for s in course.students:                            # don't create clashes for enrolled students
+            for c in s.registered_courses:
+                if c is not course and c.day == new_day and c.start < end and new_time < c.end:
+                    print(f"Cannot move {course.course_code}: {s.name} has {c.course_code} at that time")
+                    return False
+
+        old_day, old_start = course.day, course.start
+        self._free_slot(course)
+        slots[new_time] = course
+        course.day, course.start, course.end = new_day, new_time, end
+        if self.db:
+            self.db.set_schedule(course.course_code, new_day, new_time, end)
+        print(f"{course.course_code} moved from {old_day} {old_start}:00 to {new_day} {new_time}:00-{end}:00")
+        return True
+
+    def remove_course_from_schedule(self, course):
+        """Takes a course off the timetable."""
+        if course.day is None:
+            print(f"{course.course_code} is not on the timetable")
+            return False
+        self._free_slot(course)
+        course.day = course.start = course.end = None
+        if self.db:
+            self.db.clear_schedule(course.course_code)
+        print(f"{course.course_code} removed from the timetable")
+        return True
+
     def view_schedule(self):
         for day, times in self.timetable.items():
+            if not times:                                    # skip days emptied by a move/removal
+                continue
             print(f"{day}:")
             for time in sorted(times):
                 c = times[time]
                 print(f"  {time}:00 - {c.course_name} ({c.course_code})")
 
 
-# =====================================================================
-#  The system (holds the lists, talks to the database)
-# =====================================================================
 class CourseRegistrationSystem:
     def __init__(self, db=None):
         self.db = db
@@ -316,21 +366,21 @@ class CourseRegistrationSystem:
         if self.find_lecturer(person_id):
             print(f"Lecturer ID {person_id} already exists")
             return None
-        new_lecturer = Lecturer(name, person_id)             # FIXED: no longer shadows the class
+        new_lecturer = Lecturer(name, person_id)
         self.lecturers.append(new_lecturer)
         if self.db:
             self.db.add_lecturer(person_id, name)
         print(f"lecturer({name}) has been added to the registration system")
         return new_lecturer
 
-    def add_course(self, course_name, course_code, capacity=30):
+    def add_course(self, course_name, course_code, capacity=30, credits=3):    # credits added
         if self.find_course(course_code):
             print(f"Course {course_code} already exists")
             return None
-        course = Course(course_name, course_code, capacity)
+        course = Course(course_name, course_code, capacity, credits)
         self.courses.append(course)
         if self.db:
-            self.db.save_course(course_code, course_name, capacity=capacity)
+            self.db.save_course(course_code, course_name, credits=credits, capacity=capacity)
         print(f"course({course_name}) has been added to the registration system")
         return course
 
@@ -373,8 +423,8 @@ class ChairOfDepartment:
         self.name = name
         self.system = system
 
-    def add_course(self, course_name, course_code, capacity=30):
-        course = self.system.add_course(course_name, course_code, capacity)
+    def add_course(self, course_name, course_code, capacity=30, credits=3):    # credits added
+        course = self.system.add_course(course_name, course_code, capacity, credits)
         if course:
             print(f"  ...added by {self.name}")
 
@@ -393,16 +443,28 @@ class ChairOfDepartment:
             return False
         return self.system.schedule.add_course_to_schedule(course, day, time)
 
+    # NEW: manual changes to the timetable
+    def reschedule_course(self, course_code, new_day, new_time):
+        course = self.system.find_course(course_code)
+        if not course:
+            print("Course not found")
+            return False
+        return self.system.schedule.reschedule_course(course, new_day, new_time)
+
+    def unschedule_course(self, course_code):
+        course = self.system.find_course(course_code)
+        if not course:
+            print("Course not found")
+            return False
+        return self.system.schedule.remove_course_from_schedule(course)
+
     def student_enrollment(self, student_id, course_code):
         ok = self.system.register_student_for_course(student_id, course_code)
-        if ok:                                               # FIXED: only report real successes
+        if ok:
             print(f"  ...enrolled by {self.name}")
         return ok
 
 
-# =====================================================================
-#  Test run
-# =====================================================================
 if __name__ == "__main__":
     db = DatabaseManager(":memory:")          # use "crss.db" to keep data in a file
     system = CourseRegistrationSystem(db)
@@ -412,22 +474,40 @@ if __name__ == "__main__":
     system.add_student("Brian", "S002")
     system.add_lecturer("Dr. Kamau", "L001")
 
-    cod.add_course("Data Structures", "CS201", capacity=2)
-    cod.add_course("Databases", "DS210")
-    cod.assign_course_to_lecturer("L001", "CS201")
-    cod.assign_course_to_lecturer("L001", "CS201")        # duplicate, refused
-    cod.schedule_course("CS201", "Tue", 10)
-    cod.schedule_course("DS210", "Tue", 11)               # same lecturer? not assigned, so OK
+    for name, code, capacity, credits in [
+            ("BSc. in Statistics", "S101", 40, 3),
+            ("BSc. in Actuarial Science", "AS201", 35, 3),
+            ("BSc. in Mathematics", "MH301", 30, 4),
+            ("BSc. in Chemistry", "CH210", 30, 3)
+        ]:
+        cod.add_course(name, code, capacity, credits)
+
+    cod.assign_course_to_lecturer("L001", "S101")
+    cod.assign_course_to_lecturer("L001", "S101")         # duplicate, refused
+    cod.assign_course_to_lecturer("L001", "MH301")
+    cod.schedule_course("S101", "Tue", 10)
+    cod.schedule_course("AS201", "Tue", 11)               # no lecturer, so OK
+    cod.schedule_course("MH301", "Wed", 8)
+    cod.schedule_course("CH210", "Thu", 10)
 
     print("\n--- registrations ---")
-    cod.student_enrollment("S001", "CS201")
-    cod.student_enrollment("S001", "CS201")               # already registered
-    cod.student_enrollment("S001", "DS210")               # time clash
-    cod.student_enrollment("S002", "CS201")
+    cod.student_enrollment("S001", "S101")
+    cod.student_enrollment("S001", "S101")                # already registered
+    cod.student_enrollment("S001", "AS201")               # time clash
+    cod.student_enrollment("S001", "CH210")
+    cod.student_enrollment("S002", "S101")
+
+    print("\n--- CoD manual changes ---")
+    cod.reschedule_course("AS201", "Tue", 12)             # OK: moved within Tuesday
+    cod.reschedule_course("MH301", "Tue", 10)             # refused: slot taken by S101
+    cod.reschedule_course("MH301", "Tue", 11)             # refused: Dr. Kamau teaches S101 then
+    cod.reschedule_course("S101", "Thu", 9)               # refused: Amina has CH210 then
+    cod.reschedule_course("MH301", "Fri", 8)              # OK: moved to Friday
+    cod.unschedule_course("CH210")                        # taken off the timetable
 
     print("\n--- views ---")
     system.find_student("S001").view_timetable()
     system.find_lecturer("L001").view_student_list()
     system.schedule.view_schedule()
-    print("DB students in CS201:", [dict(r) for r in db.get_course_students("CS201")])
+    print("DB timetable:", [(r["course_code"], r["day"], r["start_hour"]) for r in db.get_courses()])
     db.close()
