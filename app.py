@@ -166,6 +166,54 @@ def assign_lecturer(code):
     db.assign_lecturer(code, None)
     return jsonify({"message": "Unassigned"})
 
+@app.put("/api/courses/<code>/schedule")
+def update_schedule(code):
+    course = system.find_course(code)
+
+    if not course:
+        return fail("Course not found", 404)
+
+    d = body()
+    day = d.get("day")
+    start = d.get("start")
+    end = d.get("end")
+
+    # Handle clearing/removing a course from the timetable
+    if day is None and start is None and end is None:
+        if course.day is None:
+            return jsonify({"message": "Course is already unscheduled"})
+
+        ok, msg = quiet(cod.unschedule_course, code)
+        return jsonify({"message": msg}) if ok else fail(msg)
+
+    # Validate the submitted schedule
+    if not day or start is None or end is None:
+        return fail("Day, start time and end time are required")
+
+    if day not in DAYS:
+        return fail("Invalid day selected")
+
+    try:
+        start = int(start)
+        end = int(end)
+    except (TypeError, ValueError):
+        return fail("Start and end times must be numbers")
+
+    if end <= start:
+        return fail("End time must be later than start time")
+
+    if end - start != system.schedule.CLASS_LENGTH:
+        return fail("Classes must be exactly 2 hours long")
+
+    # Schedule for the first time or move an existing course
+    if course.day is None:
+        ok, msg = quiet(cod.schedule_course, code, day, start)
+    else:
+        ok, msg = quiet(cod.reschedule_course, code, day, start)
+
+    return jsonify({"message": msg}) if ok else fail(msg)
+
+
 
 @app.get("/api/students/<sid>/registrations")
 def student_registrations(sid):

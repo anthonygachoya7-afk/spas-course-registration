@@ -1,180 +1,1133 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPAS Course Registration & Scheduling</title>
-<style>
-:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mu:#667085;--br:#e4e7ee;--ac:#3b4fd8;--er:#c0362c}
-@media (prefers-color-scheme:dark){:root{--bg:#12141b;--card:#1b1e28;--tx:#eceef5;--mu:#98a0b3;--br:#2b3040;--ac:#7c8cff;--er:#ff7b70}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--br)}
-h1{font-size:17px;margin:0}h2{font-size:16px;margin:0 0 12px}
-button,select,input{font:inherit;color:var(--tx)}
-button{border:1px solid var(--br);background:var(--card);padding:7px 12px;border-radius:8px;cursor:pointer}
-button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
-button.sm{padding:4px 9px;font-size:13px}button.del,.er{color:var(--er)}
-select,input{padding:7px 9px;border:1px solid var(--br);border-radius:8px;background:var(--card)}
-main{max-width:980px;margin:0 auto;padding:20px}
-.card{background:var(--card);border:1px solid var(--br);border-radius:12px;padding:16px;margin-bottom:16px}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:560px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--br);font-size:14px}th{color:var(--mu);font-weight:600}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--br)}
-.muted{color:var(--mu)}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);padding:9px 16px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;background:var(--tx);color:var(--bg)}
-#toast.show{opacity:1}
-.tt td{height:44px;vertical-align:top;font-size:13px}.slot{background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:6px;padding:3px 6px}
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SPAS Course Registration & Scheduling</title>
+
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --card: #fff;
+            --tx: #1b1f2a;
+            --mu: #667085;
+            --br: #e4e7ee;
+            --ac: #3b4fd8;
+            --er: #c0362c;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #12141b;
+                --card: #1b1e28;
+                --tx: #eceef5;
+                --mu: #98a0b3;
+                --br: #2b3040;
+                --ac: #7c8cff;
+                --er: #ff7b70;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--tx);
+            font: 15px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background: var(--card);
+            border-bottom: 1px solid var(--br);
+        }
+
+        h1 {
+            font-size: 17px;
+            margin: 0;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0 0 12px;
+        }
+
+        button, select, input {
+            font: inherit;
+            color: var(--tx);
+        }
+
+        button {
+            border: 1px solid var(--br);
+            background: var(--card);
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button.on, button.pri {
+            background: var(--ac);
+            border-color: var(--ac);
+            color: #fff;
+        }
+
+        button.sm {
+            padding: 4px 9px;
+            font-size: 13px;
+        }
+
+        button.del, .er {
+            color: var(--er);
+        }
+
+        select, input {
+            padding: 7px 9px;
+            border: 1px solid var(--br);
+            border-radius: 8px;
+            background: var(--card);
+        }
+
+        main {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--br);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .scroll {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--br);
+            font-size: 14px;
+        }
+
+        th {
+            color: var(--mu);
+            font-weight: 600;
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 99px;
+            background: var(--bg);
+            border: 1px solid var(--br);
+        }
+
+        .muted {
+            color: var(--mu);
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 20px;
+            transform: translateX(-50%);
+            padding: 9px 16px;
+            border-radius: 8px;
+            opacity: 0;
+            transition: .2s;
+            pointer-events: none;
+            background: var(--tx);
+            color: var(--bg);
+        }
+
+        #toast.show {
+            opacity: 1;
+        }
+
+        .tt td {
+            height: 44px;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        .slot {
+            background: color-mix(in srgb, var(--ac) 14%, transparent);
+            border-radius: 6px;
+            padding: 3px 6px;
+        }
+    </style>
 </head>
+
 <body>
-<header>
-  <h1>SPAS &middot; Course Registration &amp; Scheduling</h1>
-  <div class="row" style="margin:0">
-    <label class="muted">Role <select id="role"><option value="student">Student</option><option value="cod">Chairman (CoD)</option><option value="lecturer">Lecturer</option></select></label>
-    <label class="muted" id="whoWrap">User <select id="who"></select></label>
-    <button class="pri" id="signupBtn">+ Sign up</button>
-  </div>
-</header>
-<main><nav id="tabs" class="row"></nav><div id="view"></div></main>
-<div id="toast"></div>
-<script>
-const BASE = "/api";   // same server as the page, so no CORS needed
-async function call(method, path, body) {
-  const r = await fetch(BASE + path, {method, headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined});
-  let j = {}; try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error(j.error || "Request failed");
-  return j;
-}
-const Api = {
-  students: () => call("GET", "/students"),
-  lecturers: () => call("GET", "/lecturers"),
-  courses: () => call("GET", "/courses"),
-  enrollment: () => call("GET", "/enrollment"),
-  myRegs: s => call("GET", "/students/" + s + "/registrations"),
-  register: (s, c) => call("POST", "/registrations", {student_id: s, course_code: c}),
-  drop: (s, c) => call("DELETE", "/registrations", {student_id: s, course_code: c}),
-  saveCourse: c => call("POST", "/courses", c),
-  assign: (c, l) => call("PUT", "/courses/" + c + "/lecturer", {lecturer_id: l || null}),
-  addStudent: p => call("POST", "/students", p),
-  addLecturer: p => call("POST", "/lecturers", p),
-  schedule: () => call("POST", "/schedule/generate")
-};
 
-const $ = s => document.querySelector(s);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const state = {role: "student", who: null, tab: null, students: [], lecturers: [], courses: [], signup: false, suRole: "student"};
-const TABS = {student: ["Courses","Timetable"], cod: ["Manage courses","Assign lecturers","Schedule","Enrollment"], lecturer: ["My courses","Student lists"]};
-const when = c => c.day ? `${c.day} ${c.start}:00-${c.end}:00` : '<span class="muted">Not scheduled</span>';
-const wrap = (t, b) => `<div class="card"><h2>${t}</h2><div class="scroll">${b}</div></div>`;
-const none = m => `<div class="card"><p class="muted">${m}</p></div>`;
-function toast(m, bad) { const t = $("#toast"); t.textContent = m; t.style.background = bad ? "var(--er)" : "var(--tx)"; t.style.color = bad ? "#fff" : "var(--bg)"; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2400); }
+    <header>
+        <h1>SPAS &middot; Course Registration &amp; Scheduling</h1>
 
-async function loadPeople(selectId) {
-  [state.students, state.lecturers] = await Promise.all([Api.students(), Api.lecturers()]);
-  const r = state.role, list = r === "student" ? state.students : r === "lecturer" ? state.lecturers : [];
-  $("#whoWrap").style.display = r === "cod" ? "none" : "";
-  $("#who").innerHTML = list.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
-  state.who = list.some(p => p.id === selectId) ? selectId : (list[0] ? list[0].id : null);
-  if (state.who) $("#who").value = state.who;
-}
-async function setRole(r) {
-  state.role = r; state.tab = TABS[r][0];
-  try { await loadPeople(); }
-  catch (e) { $("#view").innerHTML = none("Cannot reach the server. Is app.py running?"); return; }
-  state.signup = r !== "cod" && !state.who;
-  render();
-}
-async function render() {
-  if (state.signup) { $("#tabs").innerHTML = ""; $("#view").innerHTML = signupScreen(); wire(); return; }
-  $("#tabs").innerHTML = TABS[state.role].map(t => `<button class="${t === state.tab ? "on" : ""}" data-t="${esc(t)}">${t}</button>`).join("");
-  document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.t; render(); });
-  try {
-    if (state.role !== "cod" && !state.who) { state.courses = await Api.courses(); $("#view").innerHTML = state.role === "student" ? browse() : none("No lecturers yet. Click Sign up to create the first one."); wire(); return; }
-    state.courses = await Api.courses();
-    $("#view").innerHTML = await VIEWS[state.role][state.tab](); wire();
-  } catch (e) { toast(e.message, true); }
-}
+        <div class="row" style="margin:0">
+            <label class="muted">
+                Role
+                <select id="role">
+                    <option value="student">Student</option>
+                    <option value="cod">Chairman (CoD)</option>
+                    <option value="lecturer">Lecturer</option>
+                </select>
+            </label>
 
-function grid(cs) {
-  const days = ["Mon","Tue","Wed","Thu","Fri"], hrs = [8,9,10,11,12,13,14,15,16,17];
-  return `<table class="tt"><tr><th></th>${days.map(d => `<th>${d}</th>`).join("")}</tr>` + hrs.map(h => `<tr><th>${h}:00</th>${days.map(d => { const c = cs.find(x => x.day === d && x.start === h); return `<td>${c ? `<div class="slot">${esc(c.code)}<br>${esc(c.title)}</div>` : ""}</td>`; }).join("")}</tr>`).join("") + `</table>`;
-}
-const studentTable = ss => ss.length ? `<table><tr><th>ID</th><th>Name</th></tr>${ss.map(s => `<tr><td>${esc(s.id)}</td><td>${esc(s.name)}</td></tr>`).join("")}</table>` : '<p class="muted">No students yet</p>';
+            <label class="muted" id="whoWrap">
+                User
+                <select id="who"></select>
+            </label>
 
-const signupScreen = () => { const l = state.suRole === "lecturer"; return `<div class="card" style="max-width:520px;margin:0 auto"><h2>Create your SPAS account</h2>
-  <div class="row"><button data-sr="student" class="${l ? "" : "on"}">I'm a student</button><button data-sr="lecturer" class="${l ? "on" : ""}">I'm a lecturer</button></div>
-  <div class="row" style="flex-direction:column"><input id="sname" placeholder="Full name" autocomplete="off"><input id="sid" placeholder="${l ? "Staff ID e.g. L201" : "Registration no. e.g. S1001"}" autocomplete="off"></div>
-  <div class="row"><button class="pri" id="signup">Register me</button><button id="browse">Browse courses first</button></div></div>`; };
-const seats = c => c.enrolled >= c.capacity ? '<span class="tag er">Full</span>' : `<span class="tag">${c.capacity - c.enrolled} seats left</span>`;
-const browse = () => `<div class="card"><h2>Check available courses</h2><p class="muted">Create an account to register for a course.</p><button class="pri" id="goSignup">Sign up</button></div>` +
-  wrap("Courses & availability", `<table><tr><th>Code</th><th>Title</th><th>Cr</th><th>Lecturer</th><th>Time</th><th>Availability</th></tr>${state.courses.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${c.credits}</td><td>${esc(c.lecturer_name || "Unassigned")}</td><td>${when(c)}</td><td>${seats(c)}</td></tr>`).join("")}</table>`);
+            <button class="pri" id="signupBtn">+ Sign up</button>
+        </div>
+    </header>
 
-const VIEWS = {
- student: {
-  async Courses() { const mine = await Api.myRegs(state.who);
-   return wrap("Available courses", `<table><tr><th>Code</th><th>Title</th><th>Cr</th><th>Lecturer</th><th>Time</th><th>Seats</th><th></th></tr>` +
-    state.courses.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${c.credits}</td><td>${esc(c.lecturer_name || "Unassigned")}</td><td>${when(c)}</td><td>${c.enrolled}/${c.capacity}</td><td>${mine.includes(c.code) ? `<button class="sm del" data-drop="${esc(c.code)}">Drop</button>` : `<button class="sm pri" data-reg="${esc(c.code)}">Register</button>`}</td></tr>`).join("") + `</table>`); },
-  async Timetable() { const mine = await Api.myRegs(state.who), cs = state.courses.filter(c => mine.includes(c.code));
-   return wrap("Weekly timetable", grid(cs)) + (cs.some(c => !c.day) ? `<p class="muted">Some of your courses are not scheduled yet.</p>` : ""); }
- },
- cod: {
-  async "Manage courses"() {
-   return `<div class="card"><h2>Add / edit course</h2><div class="row"><input id="fc" placeholder="Code e.g. CS101" size="10"><input id="ft" placeholder="Title" size="22"><input id="fr" type="number" placeholder="Credits" style="width:90px"><input id="fp" type="number" placeholder="Capacity" style="width:100px"><button class="pri" id="save">Save course</button></div><p class="muted">Using an existing code edits that course.</p></div>` +
-    wrap("All courses", `<table><tr><th>Code</th><th>Title</th><th>Cr</th><th>Cap</th><th></th></tr>${state.courses.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${c.credits}</td><td>${c.capacity}</td><td><button class="sm" data-edit="${esc(c.code)}">Edit</button></td></tr>`).join("")}</table>`); },
-  async "Assign lecturers"() {
-   return wrap("Assign lecturers", `<table><tr><th>Course</th><th>Lecturer</th></tr>${state.courses.map(c => `<tr><td>${esc(c.code)} ${esc(c.title)}</td><td><select data-as="${esc(c.code)}"><option value="">Unassigned</option>${state.lecturers.map(l => `<option value="${esc(l.id)}" ${l.id === c.lecturer ? "selected" : ""}>${esc(l.name)}</option>`).join("")}</select></td></tr>`).join("")}</table>`); },
-  async Schedule() { return `<div class="card"><div class="row"><button class="pri" id="gen">Generate class schedule</button></div></div>` + wrap("Class schedule", grid(state.courses.filter(c => c.day))); },
-  async Enrollment() { const en = await Api.enrollment();
-   return wrap("Manage enrollment", `<table><tr><th>Course</th><th>Students</th></tr>${state.courses.map(c => `<tr><td>${esc(c.code)}<br><span class="muted">${c.enrolled}/${c.capacity}</span></td><td>${(en[c.code] || []).map(s => `<span class="tag">${esc(s.name)} <a href="#" data-un="${esc(s.id)}|${esc(c.code)}" class="er">&times;</a></span>`).join(" ") || '<span class="muted">None</span>'}</td></tr>`).join("")}</table>`); }
- },
- lecturer: {
-  async "My courses"() { const cs = state.courses.filter(c => c.lecturer === state.who);
-   return wrap("Assigned courses", cs.length ? `<table><tr><th>Code</th><th>Title</th><th>Time</th><th>Students</th></tr>${cs.map(c => `<tr><td>${esc(c.code)}</td><td>${esc(c.title)}</td><td>${when(c)}</td><td>${c.enrolled}</td></tr>`).join("")}</table>` : '<p class="muted">No courses assigned yet.</p>'); },
-  async "Student lists"() { const cs = state.courses.filter(c => c.lecturer === state.who), en = await Api.enrollment();
-   return cs.length ? cs.map(c => wrap(`${esc(c.code)} &middot; ${esc(c.title)}`, studentTable(en[c.code] || []))).join("") : none("No courses assigned yet."); }
- }
-};
+    <main>
+        <nav id="tabs" class="row"></nav>
+        <div id="view"></div>
+    </main>
 
-async function run(fn, ok) { try { const r = await fn(); toast(ok === true ? (r.message || "Done") : ok); } catch (e) { toast(e.message, true); } render(); }
-function wire() {
-  const q = (s, f) => document.querySelectorAll(s).forEach(f);
-  q("[data-reg]", b => b.onclick = () => run(() => Api.register(state.who, b.dataset.reg), true));
-  q("[data-drop]", b => b.onclick = () => run(() => Api.drop(state.who, b.dataset.drop), "Dropped"));
-  q("[data-as]", s => s.onchange = () => run(() => Api.assign(s.dataset.as, s.value), "Lecturer updated"));
-  q("[data-un]", a => a.onclick = e => { e.preventDefault(); const [s, c] = a.dataset.un.split("|"); run(() => Api.drop(s, c), "Student removed"); });
-  q("[data-edit]", b => b.onclick = () => { const c = state.courses.find(x => x.code === b.dataset.edit); $("#fc").value = c.code; $("#ft").value = c.title; $("#fr").value = c.credits; $("#fp").value = c.capacity; });
-  const sv = $("#save"); if (sv) sv.onclick = () => run(() => Api.saveCourse({code: $("#fc").value, title: $("#ft").value, credits: $("#fr").value, capacity: $("#fp").value}), "Course saved");
-  q("[data-sr]", b => b.onclick = () => {
-    state.suRole = b.dataset.sr;
-    q("[data-sr]", x => x.classList.toggle("on", x === b));
-    $("#sid").placeholder = state.suRole === "lecturer" ? "Staff ID e.g. L201" : "Registration no. e.g. S1001";
-  });
-  const gs = $("#goSignup"); if (gs) gs.onclick = () => { state.signup = true; render(); };
-  const br = $("#browse"); if (br) br.onclick = () => { state.signup = false; render(); };
-  const su = $("#signup");
-  if (su) {
-    const go = async () => {
-      const id = $("#sid").value.trim(), name = $("#sname").value.trim();
-      if (!id || !name) return toast("Please enter your full name and an ID", true);
-      try {
-        const kind = state.suRole;
-        await (kind === "student" ? Api.addStudent : Api.addLecturer)({id, name});
-        state.role = kind; $("#role").value = kind; state.tab = TABS[kind][0]; state.signup = false;
-        await loadPeople(id);
-        toast(`Welcome, ${name}! You are registered.`);
-      } catch (e) { return toast(e.message, true); }
-      render();
-    };
-    su.onclick = go;
-    q("#sid,#sname", i => i.onkeydown = e => { if (e.key === "Enter") go(); });
-  }
-  const g = $("#gen"); if (g) g.onclick = () => run(async () => { const r = await Api.schedule(); return {message: r.unplaced.length ? "No free slot for: " + r.unplaced.join(", ") : "Schedule generated"}; }, true);
-}
-$("#role").onchange = e => setRole(e.target.value);
-$("#who").onchange = e => { state.who = e.target.value; state.signup = false; render(); };
-$("#signupBtn").onclick = () => { state.suRole = state.role === "lecturer" ? "lecturer" : "student"; state.signup = true; render(); };
-setRole("student");
-</script>
+    <div id="toast"></div>
+
+    <script>
+        const BASE = "/api";   // same server as the page, so no CORS needed
+
+        async function call(method, path, body) {
+            const r = await fetch(BASE + path, {
+                method,
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: body ? JSON.stringify(body) : undefined
+            });
+
+            let j = {};
+
+            try {
+                j = await r.json();
+            } catch (e) {}
+
+            if (!r.ok) throw new Error(j.error || "Request failed");
+
+            return j;
+        }
+
+        const Api = {
+            students: () => call("GET", "/students"),
+            lecturers: () => call("GET", "/lecturers"),
+            courses: () => call("GET", "/courses"),
+            enrollment: () => call("GET", "/enrollment"),
+
+            myRegs: s => call("GET", "/students/" + s + "/registrations"),
+
+            register: (s, c) => call("POST", "/registrations", {
+                student_id: s,
+                course_code: c
+            }),
+
+            drop: (s, c) => call("DELETE", "/registrations", {
+                student_id: s,
+                course_code: c
+            }),
+
+            saveCourse: c => call("POST", "/courses", c),
+
+            assign: (c, l) => call("PUT", "/courses/" + c + "/lecturer", {
+                lecturer_id: l || null
+            }),
+
+            addStudent: p => call("POST", "/students", p),
+            addLecturer: p => call("POST", "/lecturers", p),
+
+            schedule: () => call("POST", "/schedule/generate"),
+
+            setSlot: (c, p) => call("PUT", "/courses/" + c + "/schedule", p)
+        };
+
+        const $ = s => document.querySelector(s);
+
+        const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;"
+        }[c]));
+
+        const state = {
+            role: "student",
+            who: null,
+            tab: null,
+            students: [],
+            lecturers: [],
+            courses: [],
+            signup: false,
+            suRole: "student",
+            editing: null
+        };
+
+        const TABS = {
+            student: ["Courses", "Timetable"],
+            cod: ["Manage courses", "Assign lecturers", "Schedule", "Enrollment"],
+            lecturer: ["My courses", "Student lists"]
+        };
+
+        const when = c => c.day
+            ? `${c.day} ${c.start}:00-${c.end}:00`
+            : '<span class="muted">Not scheduled</span>';
+
+        const wrap = (t, b) =>
+            `<div class="card"><h2>${t}</h2><div class="scroll">${b}</div></div>`;
+
+        const none = m =>
+            `<div class="card"><p class="muted">${m}</p></div>`;
+
+        function toast(m, bad) {
+            const t = $("#toast");
+
+            t.textContent = m;
+            t.style.background = bad ? "var(--er)" : "var(--tx)";
+            t.style.color = bad ? "#fff" : "var(--bg)";
+            t.classList.add("show");
+
+            setTimeout(() => t.classList.remove("show"), 2400);
+        }
+
+        async function loadPeople(selectId) {
+            [state.students, state.lecturers] = await Promise.all([
+                Api.students(),
+                Api.lecturers()
+            ]);
+
+            const r = state.role;
+
+            const list = r === "student"
+                ? state.students
+                : r === "lecturer"
+                    ? state.lecturers
+                    : [];
+
+            $("#whoWrap").style.display = r === "cod" ? "none" : "";
+
+            $("#who").innerHTML = list.map(p =>
+                `<option value="${esc(p.id)}">${esc(p.name)}</option>`
+            ).join("");
+
+            state.who = list.some(p => p.id === selectId)
+                ? selectId
+                : (list[0] ? list[0].id : null);
+
+            if (state.who) $("#who").value = state.who;
+        }
+
+        async function setRole(r) {
+            state.role = r;
+            state.tab = TABS[r][0];
+            state.editing = null;
+
+            try {
+                await loadPeople();
+            } catch (e) {
+                $("#view").innerHTML = none("Cannot reach the server. Is app.py running?");
+                return;
+            }
+
+            state.signup = r !== "cod" && !state.who;
+
+            render();
+        }
+
+        async function render() {
+            if (state.signup) {
+                $("#tabs").innerHTML = "";
+                $("#view").innerHTML = signupScreen();
+                wire();
+                return;
+            }
+
+            $("#tabs").innerHTML = TABS[state.role].map(t =>
+                `<button class="${t === state.tab ? "on" : ""}" data-t="${esc(t)}">${t}</button>`
+            ).join("");
+
+            document.querySelectorAll("#tabs button").forEach(b => {
+                b.onclick = () => {
+                    state.tab = b.dataset.t;
+                    state.editing = null;
+                    render();
+                };
+            });
+
+            try {
+                if (state.role !== "cod" && !state.who) {
+                    state.courses = await Api.courses();
+
+                    $("#view").innerHTML = state.role === "student"
+                        ? browse()
+                        : none("No lecturers yet. Click Sign up to create the first one.");
+
+                    wire();
+                    return;
+                }
+
+                state.courses = await Api.courses();
+
+                $("#view").innerHTML = await VIEWS[state.role][state.tab]();
+
+                wire();
+
+            } catch (e) {
+                toast(e.message, true);
+            }
+        }
+
+        function grid(cs) {
+            const days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+            const hrs = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+            return `<table class="tt">
+                <tr>
+                    <th></th>
+                    ${days.map(d => `<th>${d}</th>`).join("")}
+                </tr>` +
+
+                hrs.map(h => `
+                    <tr>
+                        <th>${h}:00</th>
+                        ${days.map(d => {
+                            const c = cs.find(x => x.day === d && x.start === h);
+
+                            return `<td>
+                                ${c ? `<div class="slot">
+                                    ${esc(c.code)}<br>
+                                    ${esc(c.title)}
+                                </div>` : ""}
+                            </td>`;
+                        }).join("")}
+                    </tr>
+                `).join("") +
+
+                `</table>`;
+        }
+
+        const studentTable = ss => ss.length
+            ? `<table>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                </tr>
+                ${ss.map(s => `
+                    <tr>
+                        <td>${esc(s.id)}</td>
+                        <td>${esc(s.name)}</td>
+                    </tr>
+                `).join("")}
+            </table>`
+            : '<p class="muted">No students yet</p>';
+
+        const signupScreen = () => {
+            const l = state.suRole === "lecturer";
+
+            return `<div class="card" style="max-width:520px;margin:0 auto">
+                <h2>Create your SPAS account</h2>
+
+                <div class="row">
+                    <button data-sr="student" class="${l ? "" : "on"}">
+                        I'm a student
+                    </button>
+
+                    <button data-sr="lecturer" class="${l ? "on" : ""}">
+                        I'm a lecturer
+                    </button>
+                </div>
+
+                <div class="row" style="flex-direction:column">
+                    <input id="sname" placeholder="Full name" autocomplete="off">
+
+                    <input id="sid"
+                        placeholder="${l ? "Staff ID e.g. L201" : "Registration no. e.g. S1001"}"
+                        autocomplete="off">
+                </div>
+
+                <div class="row">
+                    <button class="pri" id="signup">Register me</button>
+                    <button id="browse">Browse courses first</button>
+                </div>
+            </div>`;
+        };
+
+        const seats = c => c.enrolled >= c.capacity
+            ? '<span class="tag er">Full</span>'
+            : `<span class="tag">${c.capacity - c.enrolled} seats left</span>`;
+
+        const browse = () =>
+            `<div class="card">
+                <h2>Check available courses</h2>
+                <p class="muted">Create an account to register for a course.</p>
+                <button class="pri" id="goSignup">Sign up</button>
+            </div>` +
+
+            wrap("Courses & availability", `
+                <table>
+                    <tr>
+                        <th>Code</th>
+                        <th>Title</th>
+                        <th>Cr</th>
+                        <th>Lecturer</th>
+                        <th>Time</th>
+                        <th>Availability</th>
+                    </tr>
+
+                    ${state.courses.map(c => `
+                        <tr>
+                            <td>${esc(c.code)}</td>
+                            <td>${esc(c.title)}</td>
+                            <td>${c.credits}</td>
+                            <td>${esc(c.lecturer_name || "Unassigned")}</td>
+                            <td>${when(c)}</td>
+                            <td>${seats(c)}</td>
+                        </tr>
+                    `).join("")}
+                </table>
+            `);
+
+        const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+
+        const opts = (arr, sel, f = x => x) =>
+            arr.map(x => `
+                <option value="${x}" ${x == sel ? "selected" : ""}>
+                    ${f(x)}
+                </option>
+            `).join("");
+
+        const editTable = cs =>
+            `<table>
+                <tr>
+                    <th>Course</th>
+                    <th>Lecturer</th>
+                    <th>Day</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th></th>
+                </tr>` +
+
+            cs.map(c => {
+                const lec = esc(c.lecturer_name || "Unassigned");
+                const name = `${esc(c.code)} ${esc(c.title)}`;
+
+                if (state.editing !== c.code) {
+                    return `<tr>
+                        <td>${name}</td>
+                        <td>${lec}</td>
+                        <td colspan="3">${when(c)}</td>
+                        <td>
+                            <button class="sm" data-eslot="${esc(c.code)}">
+                                Edit
+                            </button>
+                        </td>
+                    </tr>`;
+                }
+
+                const s = c.start ?? 8;
+                const e = c.end ?? s + 2;
+
+                return `<tr>
+                    <td>${name}</td>
+                    <td>${lec}</td>
+
+                    <td>
+                        <select id="ed-day">
+                            <option value="">--</option>
+                            ${opts(DAYS, c.day)}
+                        </select>
+                    </td>
+
+                    <td>
+                        <select id="ed-start">
+                            ${opts(
+                                [8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+                                s,
+                                h => h + ":00"
+                            )}
+                        </select>
+                    </td>
+
+                    <td>
+                        <select id="ed-end">
+                            ${opts(
+                                [9, 10, 11, 12, 13, 14, 15, 16, 17, 18],
+                                e,
+                                h => h + ":00"
+                            )}
+                        </select>
+                    </td>
+
+                    <td>
+                        <button class="sm pri" data-saveslot="${esc(c.code)}">
+                            Save
+                        </button>
+
+                        <button class="sm" data-cancelslot>
+                            Cancel
+                        </button>
+
+                        <button class="sm del" data-clearslot="${esc(c.code)}">
+                            Clear
+                        </button>
+                    </td>
+                </tr>`;
+            }).join("") +
+
+            `</table>`;
+
+        const VIEWS = {
+            student: {
+                async Courses() {
+                    const mine = await Api.myRegs(state.who);
+
+                    return wrap("Available courses", `
+                        <table>
+                            <tr>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Cr</th>
+                                <th>Lecturer</th>
+                                <th>Time</th>
+                                <th>Seats</th>
+                                <th></th>
+                            </tr>
+
+                            ${state.courses.map(c => `
+                                <tr>
+                                    <td>${esc(c.code)}</td>
+                                    <td>${esc(c.title)}</td>
+                                    <td>${c.credits}</td>
+                                    <td>${esc(c.lecturer_name || "Unassigned")}</td>
+                                    <td>${when(c)}</td>
+                                    <td>${c.enrolled}/${c.capacity}</td>
+
+                                    <td>
+                                        ${mine.includes(c.code)
+                                            ? `<button class="sm del" data-drop="${esc(c.code)}">Drop</button>`
+                                            : `<button class="sm pri" data-reg="${esc(c.code)}">Register</button>`
+                                        }
+                                    </td>
+                                </tr>
+                            `).join("")}
+                        </table>
+                    `);
+                },
+
+                async Timetable() {
+                    const mine = await Api.myRegs(state.who);
+
+                    const cs = state.courses.filter(c =>
+                        mine.includes(c.code)
+                    );
+
+                    return wrap("Weekly timetable", grid(cs)) +
+                        (cs.some(c => !c.day)
+                            ? `<p class="muted">Some of your courses are not scheduled yet.</p>`
+                            : "");
+                }
+            },
+
+            cod: {
+                async "Manage courses"() {
+                    return `<div class="card">
+                        <h2>Add / edit course</h2>
+
+                        <div class="row">
+                            <input id="fc" placeholder="Code e.g. CS101" size="10">
+                            <input id="ft" placeholder="Title" size="22">
+                            <input id="fr" type="number" placeholder="Credits" style="width:90px">
+                            <input id="fp" type="number" placeholder="Capacity" style="width:100px">
+
+                            <button class="pri" id="save">
+                                Save course
+                            </button>
+                        </div>
+
+                        <p class="muted">
+                            Using an existing code edits that course.
+                        </p>
+                    </div>` +
+
+                    wrap("All courses", `
+                        <table>
+                            <tr>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Cr</th>
+                                <th>Cap</th>
+                                <th></th>
+                            </tr>
+
+                            ${state.courses.map(c => `
+                                <tr>
+                                    <td>${esc(c.code)}</td>
+                                    <td>${esc(c.title)}</td>
+                                    <td>${c.credits}</td>
+                                    <td>${c.capacity}</td>
+
+                                    <td>
+                                        <button class="sm" data-edit="${esc(c.code)}">
+                                            Edit
+                                        </button>
+                                    </td>
+                                </tr>
+                            `).join("")}
+                        </table>
+                    `);
+                },
+
+                async "Assign lecturers"() {
+                    return wrap("Assign lecturers", `
+                        <table>
+                            <tr>
+                                <th>Course</th>
+                                <th>Lecturer</th>
+                            </tr>
+
+                            ${state.courses.map(c => `
+                                <tr>
+                                    <td>${esc(c.code)} ${esc(c.title)}</td>
+
+                                    <td>
+                                        <select data-as="${esc(c.code)}">
+                                            <option value="">Unassigned</option>
+
+                                            ${state.lecturers.map(l => `
+                                                <option value="${esc(l.id)}"
+                                                    ${l.id === c.lecturer ? "selected" : ""}>
+                                                    ${esc(l.name)}
+                                                </option>
+                                            `).join("")}
+                                        </select>
+                                    </td>
+                                </tr>
+                            `).join("")}
+                        </table>
+                    `);
+                },
+
+                async Schedule() {
+                    return `<div class="card">
+                        <div class="row">
+                            <button class="pri" id="gen">
+                                Generate class schedule
+                            </button>
+                        </div>
+                    </div>` +
+
+                    wrap(
+                        "Class schedule",
+                        grid(state.courses.filter(c => c.day))
+                    ) +
+
+                    wrap("Edit schedule manually", editTable(state.courses));
+                },
+
+                async Enrollment() {
+                    const en = await Api.enrollment();
+
+                    return wrap("Manage enrollment", `
+                        <table>
+                            <tr>
+                                <th>Course</th>
+                                <th>Students</th>
+                            </tr>
+
+                            ${state.courses.map(c => `
+                                <tr>
+                                    <td>
+                                        ${esc(c.code)}<br>
+                                        <span class="muted">
+                                            ${c.enrolled}/${c.capacity}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        ${(en[c.code] || []).map(s => `
+                                            <span class="tag">
+                                                ${esc(s.name)}
+
+                                                <a href="#"
+                                                    data-un="${esc(s.id)}|${esc(c.code)}"
+                                                    class="er">
+                                                    &times;
+                                                </a>
+                                            </span>
+                                        `).join(" ") ||
+                                        '<span class="muted">None</span>'}
+                                    </td>
+                                </tr>
+                            `).join("")}
+                        </table>
+                    `);
+                }
+            },
+
+            lecturer: {
+                async "My courses"() {
+                    const cs = state.courses.filter(c =>
+                        c.lecturer === state.who
+                    );
+
+                    return wrap(
+                        "Assigned courses",
+
+                        cs.length
+                            ? `<table>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Title</th>
+                                    <th>Time</th>
+                                    <th>Students</th>
+                                </tr>
+
+                                ${cs.map(c => `
+                                    <tr>
+                                        <td>${esc(c.code)}</td>
+                                        <td>${esc(c.title)}</td>
+                                        <td>${when(c)}</td>
+                                        <td>${c.enrolled}</td>
+                                    </tr>
+                                `).join("")}
+                            </table>`
+                            : '<p class="muted">No courses assigned yet.</p>'
+                    );
+                },
+
+                async "Student lists"() {
+                    const cs = state.courses.filter(c =>
+                        c.lecturer === state.who
+                    );
+
+                    const en = await Api.enrollment();
+
+                    return cs.length
+                        ? cs.map(c =>
+                            wrap(
+                                `${esc(c.code)} &middot; ${esc(c.title)}`,
+                                studentTable(en[c.code] || [])
+                            )
+                        ).join("")
+                        : none("No courses assigned yet.");
+                }
+            }
+        };
+
+        async function run(fn, ok) {
+            try {
+                const r = await fn();
+
+                toast(
+                    ok === true ? (r.message || "Done") : ok
+                );
+
+            } catch (e) {
+                toast(e.message, true);
+            }
+
+            render();
+        }
+
+        function wire() {
+            const q = (s, f) =>
+                document.querySelectorAll(s).forEach(f);
+
+            q("[data-reg]", b =>
+                b.onclick = () =>
+                    run(
+                        () => Api.register(state.who, b.dataset.reg),
+                        true
+                    )
+            );
+
+            q("[data-drop]", b =>
+                b.onclick = () =>
+                    run(
+                        () => Api.drop(state.who, b.dataset.drop),
+                        "Dropped"
+                    )
+            );
+
+            q("[data-as]", s =>
+                s.onchange = () =>
+                    run(
+                        () => Api.assign(s.dataset.as, s.value),
+                        "Lecturer updated"
+                    )
+            );
+
+            q("[data-un]", a =>
+                a.onclick = e => {
+                    e.preventDefault();
+
+                    const [s, c] = a.dataset.un.split("|");
+
+                    run(
+                        () => Api.drop(s, c),
+                        "Student removed"
+                    );
+                }
+            );
+
+            q("[data-edit]", b =>
+                b.onclick = () => {
+                    const c = state.courses.find(x =>
+                        x.code === b.dataset.edit
+                    );
+
+                    $("#fc").value = c.code;
+                    $("#ft").value = c.title;
+                    $("#fr").value = c.credits;
+                    $("#fp").value = c.capacity;
+                }
+            );
+
+            const sv = $("#save");
+
+            if (sv) {
+                sv.onclick = () =>
+                    run(
+                        () => Api.saveCourse({
+                            code: $("#fc").value,
+                            title: $("#ft").value,
+                            credits: $("#fr").value,
+                            capacity: $("#fp").value
+                        }),
+                        "Course saved"
+                    );
+            }
+
+            q("[data-sr]", b =>
+                b.onclick = () => {
+                    state.suRole = b.dataset.sr;
+
+                    q("[data-sr]", x =>
+                        x.classList.toggle("on", x === b)
+                    );
+
+                    $("#sid").placeholder =
+                        state.suRole === "lecturer"
+                            ? "Staff ID e.g. L201"
+                            : "Registration no. e.g. S1001";
+                }
+            );
+
+            const gs = $("#goSignup");
+
+            if (gs) {
+                gs.onclick = () => {
+                    state.signup = true;
+                    render();
+                };
+            }
+
+            const br = $("#browse");
+
+            if (br) {
+                br.onclick = () => {
+                    state.signup = false;
+                    render();
+                };
+            }
+
+            const su = $("#signup");
+
+            if (su) {
+                const go = async () => {
+                    const id = $("#sid").value.trim();
+                    const name = $("#sname").value.trim();
+
+                    if (!id || !name) {
+                        return toast(
+                            "Please enter your full name and an ID",
+                            true
+                        );
+                    }
+
+                    try {
+                        const kind = state.suRole;
+
+                        await (
+                            kind === "student"
+                                ? Api.addStudent
+                                : Api.addLecturer
+                        )({id, name});
+
+                        state.role = kind;
+                        $("#role").value = kind;
+                        state.tab = TABS[kind][0];
+                        state.signup = false;
+
+                        await loadPeople(id);
+
+                        toast(`Welcome, ${name}! You are registered.`);
+
+                    } catch (e) {
+                        return toast(e.message, true);
+                    }
+
+                    render();
+                };
+
+                su.onclick = go;
+
+                q("#sid,#sname", i =>
+                    i.onkeydown = e => {
+                        if (e.key === "Enter") go();
+                    }
+                );
+            }
+
+            q("[data-eslot]", b =>
+                b.onclick = () => {
+                    state.editing = b.dataset.eslot;
+                    render();
+                }
+            );
+
+            q("[data-cancelslot]", b =>
+                b.onclick = () => {
+                    state.editing = null;
+                    render();
+                }
+            );
+
+            q("#ed-start", s =>
+                s.onchange = () => {
+                    $("#ed-end").value = Math.min(18, +s.value + 2);
+                }
+            ); // classes are 2h
+
+            q("[data-clearslot]", b =>
+                b.onclick = () => {
+                    state.editing = null;
+
+                    run(
+                        () => Api.setSlot(b.dataset.clearslot, {
+                            day: null,
+                            start: null,
+                            end: null
+                        }),
+                        "Schedule cleared"
+                    );
+                }
+            );
+
+            q("[data-saveslot]", b =>
+                b.onclick = () => {
+                    const code = b.dataset.saveslot;
+                    const day = $("#ed-day").value;
+                    const start = +$("#ed-start").value;
+                    const end = +$("#ed-end").value;
+
+                    if (!day) {
+                        return toast("Pick a day (or use Clear)", true);
+                    }
+
+                    if (end <= start) {
+                        return toast("End time must be after start time", true);
+                    }
+
+                    const me = state.courses.find(c =>
+                        c.code === code
+                    );
+
+                    const clash = state.courses.find(c =>
+                        c.code !== code &&
+                        c.lecturer &&
+                        c.lecturer === me.lecturer &&
+                        c.day === day &&
+                        c.start < end &&
+                        start < c.end
+                    );
+
+                    if (clash) {
+                        return toast(
+                            `Lecturer already teaches ${clash.code} then`,
+                            true
+                        );
+                    }
+
+                    state.editing = null;
+
+                    run(
+                        () => Api.setSlot(code, {
+                            day,
+                            start,
+                            end
+                        }),
+                        "Schedule updated"
+                    );
+                }
+            );
+
+            const g = $("#gen");
+
+            if (g) {
+                g.onclick = () =>
+                    run(
+                        async () => {
+                            const r = await Api.schedule();
+
+                            return {
+                                message: r.unplaced.length
+                                    ? "No free slot for: " + r.unplaced.join(", ")
+                                    : "Schedule generated"
+                            };
+                        },
+                        true
+                    );
+            }
+        }
+
+        $("#role").onchange = e =>
+            setRole(e.target.value);
+
+        $("#who").onchange = e => {
+            state.who = e.target.value;
+            state.signup = false;
+            render();
+        };
+
+        $("#signupBtn").onclick = () => {
+            state.suRole = state.role === "lecturer"
+                ? "lecturer"
+                : "student";
+
+            state.signup = true;
+            render();
+        };
+
+        setRole("student");
+    </script>
+
 </body>
 </html>
